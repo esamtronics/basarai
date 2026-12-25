@@ -40,8 +40,32 @@ def test_sanitize_brand_name_simple():
     assert sanitize_brand_name("My Brand!") == "my-brand"
 
 
-def test_sanitize_brand_name_non_ascii_fallback():
-    assert sanitize_brand_name("日本語") == "brand"
+def test_sanitize_brand_name_keeps_arabic():
+    assert sanitize_brand_name("مخبز النور") == "مخبز-النور"
+
+
+def test_sanitize_brand_name_keeps_arabic_diacritics():
+    assert sanitize_brand_name("مَخبز النّور") == "مَخبز-النّور"
+
+
+def test_sanitize_brand_name_mixed_arabic_and_english():
+    assert sanitize_brand_name("Nour مخبز 24!") == "nour-مخبز-24"
+
+
+def test_sanitize_brand_name_removes_arabic_punctuation():
+    assert sanitize_brand_name("مخبز، النور؟") == "مخبز-النور"
+
+
+def test_sanitize_brand_name_keeps_other_scripts():
+    assert sanitize_brand_name("日本語") == "日本語"
+
+
+def test_sanitize_brand_name_removes_unsafe_filename_characters():
+    assert sanitize_brand_name('../مخبز\\النور:*?"<>|') == "مخبز-النور"
+
+
+def test_sanitize_brand_name_truncates_long_arabic():
+    assert sanitize_brand_name("م" * 60) == "م" * 40
 
 
 def test_sanitize_brand_name_only_punctuation_fallback():
@@ -63,6 +87,12 @@ def test_build_download_filename_example_from_spec():
     dt = datetime(2026, 4, 11, 14, 30, 52, tzinfo=timezone.utc)
     result = build_download_filename("My Brand!", "instagram_post", dt)
     assert result == "my-brand-instagram_post-20260411-143052.png"
+
+
+def test_build_download_filename_arabic_brand():
+    dt = datetime(2026, 4, 11, 14, 30, 52, tzinfo=timezone.utc)
+    result = build_download_filename("مخبز النور", "instagram_post", dt)
+    assert result == "مخبز-النور-instagram_post-20260411-143052.png"
 
 
 def test_build_download_filename_converts_to_utc():
