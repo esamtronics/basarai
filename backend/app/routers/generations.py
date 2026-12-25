@@ -36,6 +36,7 @@ from app.services.providers.base import ProviderError, ProviderResult
 from app.services.providers.cloudflare_image import CLOUDFLARE_MODEL, cloudflare_generate
 from app.services.providers.gemini_image import gemini_generate
 from app.services.providers.openai_image import openai_generate
+from app.services.text_overlay import apply_text_overlay
 from app.services.watermark import apply_watermark
 
 logger = logging.getLogger(__name__)
@@ -338,6 +339,7 @@ async def generate_image(
             platform=platform,
             logo_mode=body.logo_mode.value,
             brand_has_logo=brand_has_logo,
+            text_added_later=body.image_text is not None,
         )
 
         api_key = read_secret(active_key["vault_secret_id"])
@@ -387,10 +389,17 @@ async def generate_image(
 
         image_bytes = resize_to_preset(result.image_bytes, preset_w, preset_h)
 
-        if (
+        has_watermark = (
             body.logo_mode in (LogoModeEnum.watermark, LogoModeEnum.both)
             and brand_has_logo
-        ):
+        )
+        if body.image_text:
+            # The watermark sits at the bottom, so the text moves to the top.
+            image_bytes = apply_text_overlay(
+                image_bytes, body.image_text, body.text_font, at_top=has_watermark
+            )
+
+        if has_watermark:
             logo_bytes = client.storage.from_(settings.STORAGE_BUCKET).download(
                 brand["logo_path"]
             )
