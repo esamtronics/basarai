@@ -17,6 +17,15 @@ class LogoModeEnum(str, Enum):
     both = "both"
 
 
+class TextFontEnum(str, Enum):
+    ruqaa = "ruqaa"
+    rakkas = "rakkas"
+    lalezar = "lalezar"
+    tajawal = "tajawal"
+    kufi = "kufi"
+    naskh = "naskh"
+
+
 class GenerationStatusEnum(str, Enum):
     pending = "pending"
     processing = "processing"
@@ -45,6 +54,13 @@ class GenerateRequest(BaseModel):
     provider: ProviderEnum
     platform_preset: PlatformPresetEnum
     logo_mode: LogoModeEnum = LogoModeEnum.none
+    image_text: str | None = Field(default=None, max_length=120)
+    text_font: TextFontEnum = TextFontEnum.ruqaa
+
+    @field_validator("image_text")
+    @classmethod
+    def clean_image_text(cls, v: str | None) -> str | None:
+        return " ".join(v.split()) or None if v else None
 
     @field_validator("prompt")
     @classmethod

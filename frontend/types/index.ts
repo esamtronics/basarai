@@ -103,6 +103,7 @@ export interface UpsertKitRequest {
 
 export type Provider = 'openai' | 'gemini'
 export type LogoMode = 'none' | 'prompt' | 'watermark' | 'both'
+export type TextFont = 'ruqaa' | 'rakkas' | 'lalezar' | 'tajawal' | 'kufi' | 'naskh'
 export type GenerationStatus = 'pending' | 'processing' | 'succeeded' | 'failed'
 
 export type PlatformPreset =
@@ -125,6 +126,8 @@ export interface GenerateRequest {
   provider: Provider
   platform_preset: PlatformPreset
   logo_mode: LogoMode
+  image_text?: string
+  text_font?: TextFont
 }
 
 export interface GenerationResponse {
