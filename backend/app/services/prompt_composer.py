@@ -121,6 +121,7 @@ def compose_full_prompt(
     platform: PlatformContext,
     logo_mode: str,
     brand_has_logo: bool,
+    text_added_later: bool = False,
 ) -> str:
     sections: list[str] = []
 
@@ -173,6 +174,13 @@ def compose_full_prompt(
             "Include the brand logo in the design — place it in a corner or "
             "integrate it naturally into the composition. "
             "Ensure it is clearly visible but does not dominate the scene."
+        )
+
+    # Basar draws the user's text itself, because image models misspell Arabic.
+    if text_added_later:
+        sections.append(
+            "=== NO TEXT ===\n"
+            "Do not draw any text, letters, words, or signs in the image."
         )
 
     # Layer 5: User request (always last)

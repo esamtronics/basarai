@@ -5,6 +5,7 @@ import { Download, Loader2, Sparkles } from 'lucide-react'
 import { useActiveKeys } from '@/hooks/use-active-keys'
 import { useGenerate } from '@/hooks/use-generate'
 import { LogoModeSelector } from '@/components/generation/logo-mode-selector'
+import { ImageTextInput } from '@/components/generation/image-text-input'
 import { PresetSelector } from '@/components/generation/preset-selector'
 import { PromptInput } from '@/components/generation/prompt-input'
 import { ProviderSelector } from '@/components/generation/provider-selector'
@@ -13,7 +14,7 @@ import { ErrorMessage } from '@/components/generation/error-message'
 import { Button } from '@/components/ui/button'
 import { downloadImageFile } from '@/lib/download'
 import { PLATFORM_PRESETS } from '@/lib/presets'
-import type { LogoMode, PlatformPreset, Provider } from '@/types'
+import type { LogoMode, PlatformPreset, Provider, TextFont } from '@/types'
 
 interface GeneratorFormProps {
   brandId: string
@@ -23,6 +24,8 @@ interface GeneratorFormProps {
 
 export function GeneratorForm({ brandId, brandName, brandHasLogo }: GeneratorFormProps) {
   const [prompt, setPrompt] = useState('')
+  const [imageText, setImageText] = useState('')
+  const [textFont, setTextFont] = useState<TextFont>('ruqaa')
   const [provider, setProvider] = useState<Provider>('openai')
   const [preset, setPreset] = useState<PlatformPreset>('instagram_post')
   const [logoMode, setLogoMode] = useState<LogoMode>('none')
@@ -80,6 +83,8 @@ export function GeneratorForm({ brandId, brandName, brandHasLogo }: GeneratorFor
       provider,
       platform_preset: preset,
       logo_mode: logoMode,
+      image_text: imageText.trim() || undefined,
+      text_font: textFont,
     })
   }
 
@@ -105,7 +110,7 @@ export function GeneratorForm({ brandId, brandName, brandHasLogo }: GeneratorFor
     <div className="grid gap-[22px] xl:grid-cols-[minmax(360px,430px)_1fr] xl:items-start">
       <form
         onSubmit={handleSubmit}
-        className="flex flex-col gap-[13px] xl:max-h-[calc(100dvh-3rem)]"
+        className="flex flex-col gap-[13px] xl:max-h-[calc(100dvh-3rem)] xl:overflow-y-auto"
       >
         <div className="shrink-0">
           <h1 className="text-[30px] font-semibold leading-[1.16] tracking-tight">Generate</h1>
@@ -116,7 +121,16 @@ export function GeneratorForm({ brandId, brandName, brandHasLogo }: GeneratorFor
         <div className="shrink-0">
           <PromptInput value={prompt} onChange={setPrompt} disabled={submitting} />
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+        <div className="shrink-0">
+          <ImageTextInput
+            value={imageText}
+            onChange={setImageText}
+            font={textFont}
+            onFontChange={setTextFont}
+            disabled={submitting}
+          />
+        </div>
+        <div className="min-h-[150px] flex-1 overflow-y-auto pr-1">
           <PresetSelector value={preset} onChange={handlePresetChange} disabled={submitting} />
         </div>
         <div className="shrink-0 space-y-3 border-t border-border-subtle pt-3">

@@ -40,31 +40,32 @@ def test_sanitize_brand_name_simple():
     assert sanitize_brand_name("My Brand!") == "my-brand"
 
 
-def test_sanitize_brand_name_keeps_arabic_letters():
-    assert sanitize_brand_name("بصر") == "بصر"
-
-
-def test_sanitize_brand_name_arabic_words_joined_by_hyphen():
-    assert sanitize_brand_name("قهوة الصباح!") == "قهوة-الصباح"
+def test_sanitize_brand_name_keeps_arabic():
+    assert sanitize_brand_name("مخبز النور") == "مخبز-النور"
 
 
 def test_sanitize_brand_name_keeps_arabic_diacritics():
-    assert sanitize_brand_name("مَقْهَى") == "مَقْهَى"
+    assert sanitize_brand_name("مَخبز النّور") == "مَخبز-النّور"
 
 
-def test_sanitize_brand_name_mixed_arabic_and_latin():
-    assert sanitize_brand_name("Basar بصر 2026") == "basar-بصر-2026"
+def test_sanitize_brand_name_mixed_arabic_and_english():
+    assert sanitize_brand_name("Nour مخبز 24!") == "nour-مخبز-24"
+
+
+def test_sanitize_brand_name_removes_arabic_punctuation():
+    assert sanitize_brand_name("مخبز، النور؟") == "مخبز-النور"
 
 
 def test_sanitize_brand_name_keeps_other_scripts():
     assert sanitize_brand_name("日本語") == "日本語"
 
 
-def test_sanitize_brand_name_truncates_arabic_at_40_without_trailing_hyphen():
-    result = sanitize_brand_name("شركة " * 20)
-    assert len(result) <= 40
-    assert not result.endswith("-")
-    assert result.startswith("شركة-شركة")
+def test_sanitize_brand_name_removes_unsafe_filename_characters():
+    assert sanitize_brand_name('../مخبز\\النور:*?"<>|') == "مخبز-النور"
+
+
+def test_sanitize_brand_name_truncates_long_arabic():
+    assert sanitize_brand_name("م" * 60) == "م" * 40
 
 
 def test_sanitize_brand_name_only_punctuation_fallback():
@@ -90,8 +91,8 @@ def test_build_download_filename_example_from_spec():
 
 def test_build_download_filename_arabic_brand():
     dt = datetime(2026, 4, 11, 14, 30, 52, tzinfo=timezone.utc)
-    result = build_download_filename("قهوة الصباح", "instagram_post", dt)
-    assert result == "قهوة-الصباح-instagram_post-20260411-143052.png"
+    result = build_download_filename("مخبز النور", "instagram_post", dt)
+    assert result == "مخبز-النور-instagram_post-20260411-143052.png"
 
 
 def test_build_download_filename_converts_to_utc():

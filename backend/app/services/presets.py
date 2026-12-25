@@ -43,13 +43,12 @@ _HYPHEN_RUNS = re.compile(r"-+")
 
 
 def _is_name_char(char: str) -> bool:
-    # Letters and digits in any script, plus combining marks such as Arabic harakat.
+    # Letters and digits in any language, plus marks such as Arabic diacritics.
     return char.isalnum() or unicodedata.category(char).startswith("M")
 
 
 def sanitize_brand_name(raw: str) -> str:
-    normalized = unicodedata.normalize("NFC", raw).lower()
-    replaced = "".join(c if _is_name_char(c) else "-" for c in normalized)
+    replaced = "".join(c if _is_name_char(c) else "-" for c in raw.lower())
     cleaned = _HYPHEN_RUNS.sub("-", replaced).strip("-")
     if not cleaned:
         return "brand"
