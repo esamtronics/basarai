@@ -33,6 +33,7 @@ from app.services.presets import (
 )
 from app.services.prompt_composer import BrandContext, build_platform_context, compose_full_prompt
 from app.services.providers.base import ProviderError, ProviderResult
+from app.services.providers.cloudflare_image import CLOUDFLARE_MODEL, cloudflare_generate
 from app.services.providers.gemini_image import gemini_generate
 from app.services.providers.openai_image import openai_generate
 from app.services.watermark import apply_watermark
@@ -295,9 +296,16 @@ async def generate_image(
     brand_context = _get_brand_kit_context(brand_id, brand_name)
 
     generation_id = uuid4()
-    resolved_model = MODEL_FOR_PROVIDER[body.provider.value]
+    use_cloudflare = bool(
+        body.provider is ProviderEnum.openai
+        and settings.CLOUDFLARE_ACCOUNT_ID
+        and settings.CLOUDFLARE_API_TOKEN
+    )
+    resolved_model = (
+        CLOUDFLARE_MODEL if use_cloudflare else MODEL_FOR_PROVIDER[body.provider.value]
+    )
 
-    client = get_service_client()
+    client =get_service_client()
     client.table("generations").insert(
         {
             "id": str(generation_id),
@@ -335,8 +343,17 @@ async def generate_image(
         api_key = read_secret(active_key["vault_secret_id"])
 
         try:
-            if body.provider is ProviderEnum.openai:
+            if use_cloudflare:
                 result: ProviderResult = await asyncio.wait_for(
+                    cloudflare_generate(
+                        account_id=settings.CLOUDFLARE_ACCOUNT_ID,
+                        api_token=settings.CLOUDFLARE_API_TOKEN,
+                        prompt=full_prompt,
+                    ),
+                    timeout=120.0,
+                )
+            elif body.provider is ProviderEnum.openai:
+                result = await asyncio.wait_for(
                     openai_generate(
                         api_key=api_key,
                         prompt=full_prompt,
